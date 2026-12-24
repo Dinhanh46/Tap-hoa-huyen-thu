@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>Tạp Hóa Huyên Thu - Đặt Hàng</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #ccfbf1;
+      --accent: #f59e0b;
+      --orange: #ea580c;
+      --danger: #dc2626;
+      --danger-light: #fee2e2;
+      --success: #16a34a;
+      --success-light: #dcfce7;
+      --warning: #d97706;
+      --warning-light: #fef3c7;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 12px;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { touch-action: manipulation; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 132px;
+    }
+    button, input, select, textarea { font-family: inherit; font-size: 15px; touch-action: manipulation; }
+
+    /* WELCOME SCREEN */
+    .welcome-overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(160deg, #0f766e 0%, #115e59 55%, #042f2e 100%);
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .welcome-card {
+      background: #fff;
+      width: 100%;
+      max-width: 420px;
+      border-radius: 20px;
+      padding: 26px 22px;
+      box-shadow: 0 24px 48px rgba(0,0,0,0.28);
+      text-align: center;
+    }
+    .welcome-icon { font-size: 46px; margin-bottom: 8px; }
+    .welcome-card h1 { font-size: 20px; color: var(--primary-dark); margin-bottom: 6px; }
+    .welcome-card p { font-size: 13.5px; color: var(--muted); margin-bottom: 18px; }
+    .welcome-card .field { text-align: left; margin-bottom: 12px; }
+
+    /* COMPACT SINGLE-LINE HEADER */
+    .header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 10px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+    .header-top {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-mini { font-size: 15.5px; font-weight: 800; letter-spacing: 0.2px; white-space: nowrap; }
+    .profile-pill {
+      font-size: 12px;
+      background: rgba(255,255,255,0.18);
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 58%;
+    }
+
+    /* CATEGORY BAR */
+    .cat-bar-wrap {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 44px;
+      z-index: 30;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+    .cat-bar {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 8px 14px;
+      scrollbar-width: none;
+    }
+    .cat-bar::-webkit-scrollbar { display: none; }
+    .cat-chip {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .cat-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .edit-banner {
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+    .badge-success { background: var(--success-light); color: var(--success); }
+    .badge-danger { background: var(--danger-light); color: var(--danger); }
+    .badge-warning { background: var(--warning-light); color: var(--warning); }
+    .badge-info { background: #e0f2fe; color: #0369a1; }
+    .badge-muted { background: #e2e8f0; color: #475569; }
+
+    .container { max-width: 980px; margin: 0 auto; padding: 12px 14px; }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+    }
+    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.05s;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-orange { background: var(--orange); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-warning { background: var(--accent); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-soft-danger { background: #fff1f2; color: var(--danger); border: 1px solid #fecdd3; }
+    .btn-sm { padding: 5px 10px; font-size: 12.5px; border-radius: 6px; }
+    .btn-block { width: 100%; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    .field label { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--primary-light); border-color: var(--primary); }
+
+    .search-bar { display: flex; gap: 8px; margin-bottom: 12px; }
+    .search-bar input { flex: 1; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
+
+    .product-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 640px) { .product-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (min-width: 900px) { .product-grid { grid-template-columns: repeat(4, 1fr); } }
+
+    .p-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+    .p-img-wrap { position: relative; width: 100%; aspect-ratio: 4 / 3; background: #f8fafc; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .p-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .p-cat-tag { position: absolute; top: 6px; left: 6px; background: rgba(15, 23, 42, 0.72); color: #fff; font-size: 10.5px; padding: 2px 7px; border-radius: 999px; }
+    .p-body { padding: 10px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+    .p-name { font-size: 14px; font-weight: 700; color: var(--text); }
+    .p-price { font-size: 15px; font-weight: 800; color: var(--primary-dark); }
+    .p-unit { font-size: 11.5px; color: var(--muted); font-weight: 400; }
+
+    /* ANTI-ZOOM QTY CONTROL WITH DIRECT INPUT */
+    .qty-control {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 3px;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .qty-control button {
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 6px;
+      background: #fff;
+      color: var(--primary-dark);
+      font-weight: 800;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .qty-control button.plus-btn { background: var(--primary); color: #fff; }
+    .qty-control input.qty-input {
+      width: 42px;
+      height: 30px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #fff;
+      color: var(--text);
+      padding: 0 2px;
+      -moz-appearance: textfield;
+    }
+    .qty-control input.qty-input::-webkit-outer-spin-button,
+    .qty-control input.qty-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+    /* FIXED BOTTOM STACK: CART BAR + BOTTOM NAV */
+    .bottom-dock {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: #fff;
+      box-shadow: 0 -4px 16px rgba(0,0,0,0.09);
+      border-top: 1px solid var(--border);
+    }
+    .cart-bar {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 9px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+    .cart-info strong { font-size: 16px; color: var(--primary-dark); display: block; }
+    .cart-info small { font-size: 12px; color: var(--muted); }
+    .bottom-nav {
+      max-width: 980px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .bottom-nav button {
+      border: none;
+      background: #fff;
+      color: var(--muted);
+      padding: 10px 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      touch-action: manipulation;
+    }
+    .bottom-nav button.active {
+      color: var(--primary-dark);
+      background: #f0fdfa;
+      border-top: 2px solid var(--primary);
+    }
+
+    /* MODAL */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58); display: none; align-items: center; justify-content: center; z-index: 100; padding: 10px; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: #fff; border-radius: 16px; width: 100%; max-width: 560px; max-height: 92vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.24); }
+    .modal-header { flex: 0 0 auto; position: sticky; top: 0; background: #fff; z-index: 10; display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--border); }
+    .modal-header h3 { font-size: 17px; }
+    .modal-body { flex: 1 1 auto; overflow-y: auto; padding: 14px 18px 18px; }
+    .close-btn { background: #f1f5f9; border: none; width: 34px; height: 34px; border-radius: 999px; font-size: 20px; font-weight: 700; cursor: pointer; color: var(--text); display: flex; align-items: center; justify-content: center; }
+
+    /* BILL BOX */
+    .bill-box { border: 1px solid #cbd5e1; border-radius: 12px; padding: 14px; background: #fff; margin-top: 12px; }
+    .bill-header { text-align: center; margin-bottom: 8px; }
+    .bill-header h4 { font-size: 18px; font-weight: 800; letter-spacing: 0.4px; color: #0f172a; }
+    .bill-meta { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .bill-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13.5px; }
+    .bill-table th { background: transparent; color: #0f172a; font-weight: 700; border-bottom: 1px solid #e2e8f0; padding: 6px 4px; }
+    .bill-table td { padding: 6px 4px; border-bottom: 1px solid #f1f5f9; color: #0f172a; }
+    .bill-table th.num, .bill-table td.num { text-align: right; white-space: nowrap; }
+    .bill-table th.center, .bill-table td.center { text-align: center; white-space: nowrap; }
+    .bill-total-row { border-top: 2px solid #0f172a; margin-top: 8px; padding-top: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 17px; font-weight: 800; color: var(--danger); }
+    .bill-footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 8px; }
+    .bill-note-line { margin-top: 6px; font-size: 12px; color: #475569; background: #f8fafc; padding: 6px 8px; border-radius: 6px; }
+
+    .bill-actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .bill-actions-grid .full { grid-column: 1 / -1; }
+    .print-size-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding: 8px 10px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; }
+    .print-size-row select { padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: #fff; font-weight: 600; }
+
+    .qr-box { text-align: center; background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-top: 12px; }
+    .qr-box img { width: 200px; max-width: 100%; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; }
+    .bank-info { margin-top: 8px; text-align: left; background: #fff; border-radius: 8px; padding: 10px; border: 1px solid var(--border); font-size: 13px; }
+    .bank-info div { display: flex; justify-content: space-between; align-items: center; padding: 3px 0; gap: 6px; }
+
+    .hidden { display: none !important; }
+    .toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 13.5px; font-weight: 600; z-index: 600; box-shadow: 0 6px 20px rgba(0,0,0,0.2); display: none; max-width: 92vw; text-align: center; }
+    .toast.show { display: block; }
+
+    @media print {
+      body * { visibility: hidden !important; }
+      #printableBillArea, #printableBillArea * { visibility: visible !important; }
+      #printableBillArea {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 4mm !important;
+        background: #fff !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      #printableBillArea .bill-box {
+        margin: 0 !important;
+        border: 1px solid #94a3b8 !important;
+        padding: 4mm !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      #printableBillArea.size-a6 .bill-header h4 { font-size: 14px !important; }
+      #printableBillArea.size-a6 .bill-table { font-size: 10.5px !important; }
+      #printableBillArea.size-a6 .bill-total-row { font-size: 13.5px !important; }
+      #printableBillArea.size-a5 .bill-header h4 { font-size: 17px !important; }
+      #printableBillArea.size-a5 .bill-table { font-size: 12.5px !important; }
+      #printableBillArea.size-a5 .bill-total-row { font-size: 16px !important; }
+    }
+  </style>
+  <style id="dynamicPrintPageStyle">@page { size: A5 portrait; margin: 5mm; }</style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+
+<!-- ================= WELCOME SCREEN ================= -->
+<div id="welcomeOverlay" class="welcome-overlay hidden">
+  <div class="welcome-card">
+    <div class="welcome-icon">🏪</div>
+    <h1>Kính chào quý khách đến với Tạp Hóa Huyên Thu</h1>
+    <p>Vui lòng nhập Tên và Số điện thoại để bắt đầu đặt hàng và tra cứu các đơn hàng trước đó.</p>
+    <div class="field">
+      <label>Họ và tên quý khách *</label>
+      <input type="text" id="welcomeName" placeholder="VD: Anh Minh / Chị Lan" />
+    </div>
+    <div class="field">
+      <label>Số điện thoại * (dùng tra cứu đơn cũ)</label>
+      <input type="tel" id="welcomePhone" placeholder="VD: 0901234567" />
+    </div>
+    <button class="btn btn-primary btn-block" style="padding:12px;font-size:15.5px;margin-top:6px;" onclick="submitWelcome()">Bắt đầu đặt hàng →</button>
+  </div>
+</div>
+
+<!-- ================= COMPACT HEADER ================= -->
+<header class="header">
+  <div class="header-top">
+    <span class="brand-mini">🏪 Tạp Hóa Huyên Thu</span>
+    <span class="profile-pill" id="customerProfileBadge" onclick="openWelcomeEdit()">👤 Nhập tên</span>
+  </div>
+</header>
+
+<!-- ================= CATEGORY BAR ================= -->
+<div id="customerCatBarWrap" class="cat-bar-wrap">
+  <div id="customerCatBar" class="cat-bar"></div>
+</div>
+
+<main class="container">
+  <!-- SHOP TAB -->
+  <div id="customerShopTab">
+    <div id="editingOrderBanner" class="edit-banner hidden">
+      <span id="editingOrderText">Đang chỉnh sửa đơn hàng...</span>
+      <button class="btn btn-outline btn-sm" onclick="cancelEditOrder()">Hủy sửa</button>
+    </div>
+
+    <div class="card">
+      <div class="search-bar">
+        <input type="text" id="custSearch" placeholder="Tìm sản phẩm (bia, nước ngọt, mì, gia vị...)" oninput="renderCustomerProducts()" />
+      </div>
+      <div id="productGrid" class="product-grid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">➕ Mặt hàng khác (ngoài danh mục)</div>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">
+        Nhập món bạn cần mua thêm. Khi chốt đơn, món này sẽ tự động gửi cho chủ quán tạo thành sản phẩm nháp để bổ sung sau.
+      </p>
+      <div class="form-grid">
+        <div class="field">
+          <label>Tên món hàng *</label>
+          <input type="text" id="customItemName" placeholder="VD: Bột giặt Omo 3kg" />
+        </div>
+        <div class="field">
+          <label>Số lượng</label>
+          <input type="number" id="customItemQty" value="1" min="1" />
+        </div>
+        <div class="field">
+          <label>Giá tạm tính (đ, để trống nếu chưa rõ)</label>
+          <input type="number" id="customItemPrice" placeholder="0" min="0" />
+        </div>
+      </div>
+      <button class="btn btn-outline btn-block" style="margin-top:10px;" onclick="addCustomItemToCart()">Thêm vào giỏ hàng</button>
+    </div>
+  </div>
+
+  <!-- HISTORY TAB -->
+  <div id="customerHistoryTab" class="hidden">
+    <div class="card">
+      <div class="card-title">📜 Đơn cũ của tôi</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">
+        Tra cứu bằng Số điện thoại đã đăng nhập. Các đơn <strong>chưa thanh toán</strong> có thể bấm <strong>Chỉnh sửa</strong> để thêm/bớt món.
+      </p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <input type="tel" id="historyPhoneInput" placeholder="Nhập SĐT của bạn (VD: 0901234567)" style="flex:1;min-width:170px;padding:10px;border:1px solid var(--border);border-radius:8px;" />
+        <button class="btn btn-primary" onclick="loadAndRenderCustomerHistory()">Xem đơn</button>
+      </div>
+      <div style="margin-top:8px;">
+        <input type="search" id="historySearchInput" oninput="renderCustomerHistory()" placeholder="🔍 Tìm linh hoạt: mã đơn, tên món, tiền mặt/CK..." style="width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:8px;font-size:13.5px;" />
+      </div>
+      <div id="customerHistoryList" style="margin-top:14px;"></div>
+    </div>
+  </div>
+</main>
+
+<!-- BOTTOM DOCK: CART BAR + ĐẶT HÀNG / ĐƠN CŨ -->
+<div class="bottom-dock">
+  <div id="cartBar" class="cart-bar">
+    <div class="cart-info">
+      <strong id="cartTotalText">0 đ</strong>
+      <small id="cartCountText">0 món trong giỏ</small>
+    </div>
+    <button class="btn btn-primary" onclick="openCartModal()">Xem giỏ &amp; Bill →</button>
+  </div>
+  <nav class="bottom-nav">
+    <button id="cTabShop" class="active" onclick="switchCustomerTab('shop')">🛒 Đặt hàng</button>
+    <button id="cTabHistory" onclick="switchCustomerTab('history')">📜 Đơn cũ</button>
+  </nav>
+</div>
+
+<!-- CART & BILL PREVIEW MODAL -->
+<div id="cartModal" class="modal-backdrop">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="cartModalTitle">Giỏ Hàng &amp; Hóa Đơn Bán Hàng</h3>
+      <button class="close-btn" onclick="closeModal('cartModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div id="cartItemsList"></div>
+
+      <div class="field" style="margin-top:10px;">
+        <label>Ghi chú đơn hàng (tùy chọn)</label>
+        <input type="text" id="checkoutNote" placeholder="VD: Giao sau 17h, hàng dễ vỡ..." oninput="renderCartBillPreview()" />
+      </div>
+
+      <div id="cartBillPreviewWrap"></div>
+
+      <div style="margin-top:12px;">
+        <label style="font-size:13px;font-weight:700;color:var(--muted);display:block;margin-bottom:6px;">Chọn hình thức thanh toán:</label>
+        <div style="display:flex;gap:10px;">
+          <label style="flex:1;border:1.5px solid var(--border);padding:9px;border-radius:10px;display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;">
+            <input type="radio" name="payMethod" value="cash" checked="checked" /> 💵 Tiền mặt
+          </label>
+          <label style="flex:1;border:1.5px solid var(--border);padding:9px;border-radius:10px;display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;">
+            <input type="radio" name="payMethod" value="transfer" /> 🏦 Chuyển khoản
+          </label>
+        </div>
+      </div>
+
+      <button id="submitOrderBtn" class="btn btn-success btn-block" style="margin-top:12px;padding:12px;font-size:15.5px;" onclick="submitOrder()">✅ Xác nhận chốt đơn</button>
+
+      <div class="print-size-row">
+        <span>Khổ giấy in bill (1 trang):</span>
+        <select id="printPaperSize" onchange="updatePrintPageSize()">
+          <option value="a5">Khổ A5 (148 × 210mm)</option>
+          <option value="a6">Khổ A6 (105 × 148mm)</option>
+        </select>
+      </div>
+
+      <div class="bill-actions-grid">
+        <button class="btn btn-primary" onclick="printBillFromElement('cartBillPreviewBox')">🖨️ In / Xuất PDF</button>
+        <button class="btn btn-orange" onclick="downloadCartBillImage()">🖼️ Tải Ảnh Bill</button>
+        <button class="btn btn-outline full" onclick="shareCartBillAsImage()">📡 Chia sẻ Bill dạng ảnh (Zalo / AirDrop)</button>
+        <button class="btn btn-soft-danger full" onclick="clearWholeCart()">Xóa toàn bộ giỏ hàng</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SAVED INVOICE MODAL -->
+<div id="invoiceModal" class="modal-backdrop">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="invoiceModalTitle">🧾 Hóa đơn đặt hàng</h3>
+      <button class="close-btn" onclick="closeModal('invoiceModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div id="invoiceContent"></div>
+      <div id="invoiceActions" style="margin-top:12px;"></div>
+    </div>
+  </div>
+</div>
+
+<div id="printableBillArea" class="hidden"></div>
+
+<script>
+// ================= GẮN CỨNG URL APPS SCRIPT TẠI ĐÂY =================
+// Dán đường link Web App có đuôi /exec của bạn vào giữa 2 dấu ngoặc kép:
+var CLOUD_URL = "";
+
+var STORAGE_KEY = "taphoa_huyen_thu_cust_v6";
+var CART_KEY = "taphoa_huyen_thu_cart_v6";
+var PROFILE_KEY = "taphoa_customer_profile_v4";
+
+function escapeHtml(str) {
+  return String(str === undefined || str === null ? "" : str)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+function normalizeVN(str) {
+  return String(str === undefined || str === null ? "" : str)
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d").replace(/Đ/g, "D")
+    .toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function fuzzyMatch(query, text) {
+  var nq = normalizeVN(query);
+  if (!nq) return true;
+  var nt = normalizeVN(text);
+  if (!nt) return false;
+  if (nt.indexOf(nq) !== -1) return true;
+  var tokens = nq.split(" ");
+  for (var i = 0; i < tokens.length; i++) {
+    if (tokens[i] && nt.indexOf(tokens[i]) === -1) return false;
+  }
+  return true;
+}
+
+function orderSearchBlob(o) {
+  var itemsTxt = (o && Array.isArray(o.items)) ? o.items.map(function(it) { return it.name || ""; }).join(" ") : "";
+  return [o.id || "", o.customerName || "", o.customerPhone || "", o.paymentMethod === "transfer" ? "chuyen khoan ck" : "tien mat tm", o.paymentStatus === "paid" ? "da thu" : "chua thu dang no", itemsTxt].join(" ");
+}
+
+function makeSvgThumb(emoji, bg) {
+  var svg = "<svg xmlns='http://www.w3.org/2000/svg' width='320' height='240' viewBox='0 0 320 240'>"
+    + "<rect width='320' height='240' fill='" + bg + "'/>"
+    + "<text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-size='88'>" + emoji + "</text></svg>";
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+var FALLBACK_IMG = makeSvgThumb("🛍️", "#f1f5f9");
+function handleImgError(el) { el.onerror = null; el.src = FALLBACK_IMG; }
+function safeGetItem(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+function safeSetItem(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
+
+var DEFAULT_CATEGORIES = ["Bia và nước ngọt", "Mì gói", "Gia vị", "Bánh kẹo", "Sữa"];
+var DEFAULT_PRODUCTS = [
+  { id: "p1", name: "Coca-Cola lon 330ml", category: "Bia và nước ngọt", price: 10000, unit: "Lon", stock: 100, status: "active", image: makeSvgThumb("🥤", "#fee2e2") },
+  { id: "p2", name: "Pepsi lon 330ml", category: "Bia và nước ngọt", price: 10000, unit: "Lon", stock: 80, status: "active", image: makeSvgThumb("🧊", "#dbeafe") },
+  { id: "p3", name: "Bia Tiger lon 330ml", category: "Bia và nước ngọt", price: 18000, unit: "Lon", stock: 96, status: "active", image: makeSvgThumb("🍺", "#fef3c7") },
+  { id: "p4", name: "Mì Hảo Hảo Tôm Chua Cay (Thùng 30)", category: "Mì gói", price: 115000, unit: "Thùng", stock: 20, status: "active", image: makeSvgThumb("🍜", "#ffedd5") },
+  { id: "p5", name: "Mì Hảo Hảo Sườn Heo Tỏi Phi 75g", category: "Mì gói", price: 4500, unit: "Gói", stock: 150, status: "active", image: makeSvgThumb("🍲", "#ffe4e6") },
+  { id: "p6", name: "Sữa tươi Vinamilk 180ml", category: "Sữa", price: 8500, unit: "Hộp", stock: 60, status: "active", image: makeSvgThumb("🥛", "#f0fdf4") },
+  { id: "p7", name: "Bánh Oreo gói nhỏ", category: "Bánh kẹo", price: 15000, unit: "Gói", stock: 40, status: "active", image: makeSvgThumb("🍪", "#f3e8ff") },
+  { id: "p8", name: "Dầu ăn Neptune 1L", category: "Gia vị", price: 55000, unit: "Chai", stock: 25, status: "active", image: makeSvgThumb("🫙", "#fef9c3") }
+];
+
+var state = {
+  categories: DEFAULT_CATEGORIES.slice(),
+  products: DEFAULT_PRODUCTS.slice(),
+  orders: [],
+  cart: [],
+  selectedCat: "all",
+  editingOrderId: null,
+  customer: { name: "", phone: "" },
+  bank: { bankName: "BIDV - PGD Nguyễn Trãi", bankBin: "970418", bankAcc: "5310744627", bankOwner: "DUONG NGOC HUYEN", customQrImage: "" }
+};
+
+var toastTimer = null;
+
+function loadState() {
+  try {
+    var raw = safeGetItem(STORAGE_KEY);
+    if (raw) {
+      var p = JSON.parse(raw);
+      if (p.categories && p.categories.length) state.categories = p.categories;
+      if (p.products && p.products.length) state.products = p.products;
+      if (Array.isArray(p.orders)) state.orders = p.orders;
+      if (p.bank) state.bank = Object.assign(state.bank, p.bank);
+    }
+    var cartRaw = safeGetItem(CART_KEY);
+    if (cartRaw) {
+      var c = JSON.parse(cartRaw);
+      if (Array.isArray(c.cart)) state.cart = c.cart;
+      if (c.editingOrderId) state.editingOrderId = c.editingOrderId;
+    }
+    var profRaw = safeGetItem(PROFILE_KEY);
+    if (profRaw) {
+      var pr = JSON.parse(profRaw);
+      if (pr && pr.name && pr.phone) state.customer = { name: pr.name, phone: pr.phone };
+    }
+  } catch (e) {}
+}
+
+function saveState() {
+  safeSetItem(STORAGE_KEY, JSON.stringify({
+    categories: state.categories,
+    products: state.products,
+    orders: state.orders,
+    bank: state.bank
+  }));
+}
+
+function saveCart() {
+  safeSetItem(CART_KEY, JSON.stringify({
+    cart: state.cart,
+    editingOrderId: state.editingOrderId
+  }));
+}
+
+function formatNum(n) { return Number(n || 0).toLocaleString("en-US"); }
+function formatMoney(n) { return formatNum(n) + " đ"; }
+function formatShortDateTime(iso) {
+  try {
+    var d = new Date(iso);
+    return String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + d.getFullYear() + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  } catch (e) { return String(iso || ""); }
+}
+
+function showToast(msg) {
+  var t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function() { t.classList.remove("show"); }, 2600);
+}
+function openModal(id) { document.getElementById(id).classList.add("open"); }
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+function updatePrintPageSize() {
+  var sel = document.getElementById("printPaperSize");
+  var size = sel ? sel.value : "a5";
+  var st = document.getElementById("dynamicPrintPageStyle");
+  if (st) st.textContent = "@page { size: " + (size === "a6" ? "A6" : "A5") + " portrait; margin: 5mm; }";
+}
+
+// ================= PROFILE & WELCOME =================
+function updateCustomerProfileUI() {
+  var badge = document.getElementById("customerProfileBadge");
+  badge.textContent = (state.customer.name && state.customer.phone)
+    ? ("👤 " + state.customer.name + " • " + state.customer.phone)
+    : "👤 Nhập tên / SĐT";
+}
+function openWelcomeEdit() {
+  document.getElementById("welcomeName").value = state.customer.name || "";
+  document.getElementById("welcomePhone").value = state.customer.phone || "";
+  document.getElementById("welcomeOverlay").classList.remove("hidden");
+}
+function submitWelcome() {
+  var name = document.getElementById("welcomeName").value.trim();
+  var phone = document.getElementById("welcomePhone").value.replace(/\s+/g, "").trim();
+  if (!name || !phone) { showToast("Vui lòng nhập đầy đủ Tên và Số điện thoại!"); return; }
+  state.customer = { name: name, phone: phone };
+  safeSetItem(PROFILE_KEY, JSON.stringify(state.customer));
+  document.getElementById("welcomeOverlay").classList.add("hidden");
+  updateCustomerProfileUI();
+  document.getElementById("historyPhoneInput").value = phone;
+  syncPublicFromCloud(false);
+  showToast("Chào mừng " + name + "!");
+}
+
+// ================= TABS =================
+function switchCustomerTab(tab) {
+  document.getElementById("cTabShop").classList.toggle("active", tab === "shop");
+  document.getElementById("cTabHistory").classList.toggle("active", tab === "history");
+  document.getElementById("customerShopTab").classList.toggle("hidden", tab !== "shop");
+  document.getElementById("customerHistoryTab").classList.toggle("hidden", tab !== "history");
+  document.getElementById("customerCatBarWrap").classList.toggle("hidden", tab !== "shop");
+  if (tab === "history") {
+    var inp = document.getElementById("historyPhoneInput");
+    if (state.customer.phone && !inp.value) inp.value = state.customer.phone;
+    loadAndRenderCustomerHistory();
+  }
+}
+
+// ================= CATEGORIES & PRODUCTS =================
+function renderCategoryBar() {
+  var bar = document.getElementById("customerCatBar");
+  var html = '<button class="cat-chip ' + (state.selectedCat === "all" ? "active" : "") + '" onclick="selectCustomerCat(\'all\')">Tất cả</button>';
+  for (var i = 0; i < state.categories.length; i++) {
+    var c = state.categories[i];
+    html += '<button class="cat-chip ' + (state.selectedCat === c ? "active" : "") + '" data-cat="' + escapeHtml(c) + '" onclick="selectCustomerCat(this.getAttribute(\'data-cat\'))">' + escapeHtml(c) + '</button>';
+  }
+  bar.innerHTML = html;
+}
+function selectCustomerCat(cat) {
+  state.selectedCat = cat;
+  renderCategoryBar();
+  renderCustomerProducts();
+}
+
+function findCartQty(productId) {
+  for (var i = 0; i < state.cart.length; i++) {
+    if (state.cart[i].productId === productId) return state.cart[i].qty;
+  }
+  return 0;
+}
+
+function renderCustomerProducts() {
+  var q = document.getElementById("custSearch").value.trim();
+  var cat = state.selectedCat;
+  var grid = document.getElementById("productGrid");
+  var html = "", count = 0;
+
+  for (var i = 0; i < state.products.length; i++) {
+    var p = state.products[i];
+    if (p.status === "draft") continue;
+    var pCat = p.category || "Khác";
+    if (cat !== "all" && pCat !== cat) continue;
+    if (q && !fuzzyMatch(q, (p.name || "") + " " + pCat + " " + (p.unit || ""))) continue;
+
+    count++;
+    var qty = findCartQty(p.id);
+    var safeId = escapeHtml(p.id);
+    html += '<div class="p-card">'
+      + '<div class="p-img-wrap">'
+      + '<img src="' + escapeHtml(p.image || FALLBACK_IMG) + '" alt="' + escapeHtml(p.name) + '" onerror="handleImgError(this)" />'
+      + '<span class="p-cat-tag">' + escapeHtml(pCat) + '</span></div>'
+      + '<div class="p-body"><div>'
+      + '<div class="p-name">' + escapeHtml(p.name) + '</div>'
+      + '<div class="p-price">' + formatMoney(p.price) + ' <span class="p-unit">/ ' + escapeHtml(p.unit || "cái") + '</span></div></div>';
+
+    if (qty === 0) {
+      html += '<button class="btn btn-primary btn-sm btn-block" data-pid="' + safeId + '" onclick="updateCart(this.getAttribute(\'data-pid\'), 1)">+ Chọn mua</button>';
+    } else {
+      html += '<div class="qty-control">'
+        + '<button data-pid="' + safeId + '" onclick="updateCart(this.getAttribute(\'data-pid\'), -1)">−</button>'
+        + '<input class="qty-input" type="number" min="0" inputmode="numeric" value="' + qty + '" data-pid="' + safeId + '" onchange="setCartQtyDirect(this.getAttribute(\'data-pid\'), this.value)" />'
+        + '<button class="plus-btn" data-pid="' + safeId + '" onclick="updateCart(this.getAttribute(\'data-pid\'), 1)">+</button>'
+        + '</div>';
+    }
+    html += '</div></div>';
+  }
+  grid.innerHTML = count === 0 ? '<p style="grid-column:1/-1;text-align:center;color:var(--muted);padding:20px;">Không tìm thấy sản phẩm phù hợp.</p>' : html;
+  updateCartBar();
+}
+
+function updateCart(productId, delta) {
+  var p = state.products.find(function(x) { return x.id === productId; });
+  if (!p) return;
+  var idx = state.cart.findIndex(function(x) { return x.productId === productId; });
+  if (idx === -1 && delta > 0) {
+    state.cart.push({ productId: p.id, name: p.name, qty: 1, price: Number(p.price) || 0, isCustom: false, revTag: "" });
+  } else if (idx !== -1) {
+    var nextQty = state.cart[idx].qty + delta;
+    if (nextQty <= 0) {
+      if (!confirm('Xóa "' + state.cart[idx].name + '" khỏi giỏ hàng?')) return;
+      state.cart.splice(idx, 1);
+    } else {
+      state.cart[idx].qty = nextQty;
+    }
+  }
+  saveCart();
+  renderCustomerProducts();
+  if (document.getElementById("cartModal").classList.contains("open")) {
+    if (state.cart.length === 0) closeModal("cartModal");
+    else renderCartModalBody();
+  }
+}
+
+function setCartQtyDirect(productId, val) {
+  var num = parseInt(val, 10);
+  var idx = state.cart.findIndex(function(x) { return x.productId === productId; });
+  if (idx === -1) return;
+  if (isNaN(num) || num <= 0) {
+    if (!confirm('Xóa "' + state.cart[idx].name + '" khỏi giỏ hàng?')) {
+      renderCustomerProducts();
+      return;
+    }
+    state.cart.splice(idx, 1);
+  } else {
+    state.cart[idx].qty = num;
+  }
+  saveCart();
+  renderCustomerProducts();
+  if (document.getElementById("cartModal").classList.contains("open")) {
+    if (state.cart.length === 0) closeModal("cartModal");
+    else renderCartModalBody();
+  }
+}
+
+function addCustomItemToCart() {
+  var name = document.getElementById("customItemName").value.trim();
+  var qty = Math.max(1, parseInt(document.getElementById("customItemQty").value, 10) || 1);
+  var price = Math.max(0, parseInt(document.getElementById("customItemPrice").value, 10) || 0);
+  if (!name) { showToast("Vui lòng nhập tên món hàng!"); return; }
+  state.cart.push({ productId: "custom_" + Date.now() + "_" + Math.floor(Math.random() * 100), name: name, qty: qty, price: price, isCustom: true, revTag: "" });
+  document.getElementById("customItemName").value = "";
+  document.getElementById("customItemQty").value = "1";
+  document.getElementById("customItemPrice").value = "";
+  saveCart();
+  updateCartBar();
+  showToast('Đã thêm "' + name + '" vào giỏ!');
+}
+
+function updateCartBar() {
+  var total = 0, count = 0;
+  for (var i = 0; i < state.cart.length; i++) {
+    total += state.cart[i].qty * state.cart[i].price;
+    count += state.cart[i].qty;
+  }
+  document.getElementById("cartTotalText").textContent = formatMoney(total);
+  document.getElementById("cartCountText").textContent = count + " món trong giỏ" + (state.editingOrderId ? " (Đang sửa #" + state.editingOrderId + ")" : "");
+}
+
+// ================= BILL & PRINT (A5/A6 SINGLE PAGE) =================
+function buildExactBillHtml(billObj, boxId) {
+  var itemsHtml = "";
+  for (var i = 0; i < billObj.items.length; i++) {
+    var it = billObj.items[i];
+    var tag = it.revTag ? ' <span class="badge badge-warning">' + escapeHtml(it.revTag) + '</span>' : '';
+    itemsHtml += '<tr><td>' + escapeHtml(it.name) + tag + '</td><td class="center">' + it.qty + '</td><td class="num">' + formatNum(it.price) + '</td><td class="num">' + formatNum(it.qty * it.price) + '</td></tr>';
+  }
+  var userNoteHtml = billObj.note ? '<div class="bill-note-line"><strong>Ghi chú:</strong> ' + escapeHtml(billObj.note) + '</div>' : '';
+  return '<div class="bill-box" id="' + escapeHtml(boxId || "billBox") + '">'
+    + '<div class="bill-header"><h4>TẠP HÓA HUYÊN THU</h4>'
+    + '<div class="bill-meta">Ngày: ' + escapeHtml(formatShortDateTime(billObj.createdAt)) + (billObj.id ? ' • Mã đơn: <strong>#' + escapeHtml(billObj.id) + '</strong>' : '') + '</div>'
+    + (billObj.customerName ? '<div class="bill-meta">Khách hàng: <strong>' + escapeHtml(billObj.customerName) + '</strong>' + (billObj.customerPhone ? ' - ' + escapeHtml(billObj.customerPhone) : '') + '</div>' : '')
+    + '</div>'
+    + '<table class="bill-table"><thead><tr><th>Tên hàng</th><th class="center">SL</th><th class="num">Đơn giá</th><th class="num">T.tiền</th></tr></thead><tbody>' + itemsHtml + '</tbody></table>'
+    + '<div class="bill-total-row"><span>TỔNG CỘNG:</span><span>' + formatMoney(billObj.total) + '</span></div>'
+    + userNoteHtml
+    + '<div class="bill-footer">Cảm ơn quý khách đã ủng hộ Tạp Hóa Huyên Thu!</div></div>';
+}
+
+function openCartModal() {
+  if (state.cart.length === 0) { showToast("Giỏ hàng đang trống!"); return; }
+  document.getElementById("cartModalTitle").textContent = state.editingOrderId ? ("Chỉnh sửa Đơn #" + state.editingOrderId) : "Giỏ Hàng & Hóa Đơn";
+  document.getElementById("submitOrderBtn").textContent = state.editingOrderId ? ("💾 Lưu thay đổi đơn #" + state.editingOrderId) : "✅ Xác nhận chốt đơn";
+  renderCartModalBody();
+  openModal("cartModal");
+}
+
+function renderCartModalBody() {
+  var html = "";
+  for (var i = 0; i < state.cart.length; i++) {
+    var item = state.cart[i];
+    html += '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);gap:8px;">'
+      + '<div style="flex:1;"><div style="font-weight:700;font-size:14px;">' + escapeHtml(item.name) + (item.isCustom ? ' <span class="badge badge-warning">Mặt hàng khác</span>' : '') + '</div>'
+      + '<div style="font-size:13px;color:var(--muted);">' + formatMoney(item.price) + ' × ' + item.qty + ' = <strong style="color:var(--primary-dark);">' + formatMoney(item.price * item.qty) + '</strong></div></div>'
+      + '<div class="qty-control">'
+      + '<button onclick="changeCartItemQty(' + i + ', -1)">−</button>'
+      + '<input class="qty-input" type="number" min="0" inputmode="numeric" value="' + item.qty + '" onchange="setCartItemQtyDirect(' + i + ', this.value)" />'
+      + '<button class="plus-btn" onclick="changeCartItemQty(' + i + ', 1)">+</button></div>'
+      + '<button class="btn btn-outline btn-sm" style="color:var(--danger);padding:5px 8px;" onclick="removeCartItemConfirm(' + i + ')">🗑</button></div>';
+  }
+  document.getElementById("cartItemsList").innerHTML = html;
+  renderCartBillPreview();
+}
+
+function changeCartItemQty(idx, delta) {
+  var item = state.cart[idx]; if (!item) return;
+  if (item.qty + delta <= 0) { removeCartItemConfirm(idx); return; }
+  item.qty += delta;
+  saveCart(); renderCartModalBody(); renderCustomerProducts();
+}
+function setCartItemQtyDirect(idx, val) {
+  var num = parseInt(val, 10);
+  if (isNaN(num) || num <= 0) { removeCartItemConfirm(idx); return; }
+  state.cart[idx].qty = num;
+  saveCart(); renderCartModalBody(); renderCustomerProducts();
+}
+function removeCartItemConfirm(idx) {
+  var item = state.cart[idx]; if (!item) return;
+  if (!confirm('Xóa "' + item.name + '" khỏi giỏ hàng?')) { renderCartModalBody(); return; }
+  state.cart.splice(idx, 1);
+  saveCart(); renderCustomerProducts(); updateCartBar();
+  if (state.cart.length === 0) closeModal("cartModal"); else renderCartModalBody();
+}
+function clearWholeCart() {
+  if (!confirm("Xóa toàn bộ giỏ hàng?")) return;
+  state.cart = []; state.editingOrderId = null;
+  document.getElementById("editingOrderBanner").classList.add("hidden");
+  saveCart(); renderCustomerProducts(); updateCartBar(); closeModal("cartModal");
+}
+
+function getCartBillObject() {
+  var total = state.cart.reduce(function(s, it) { return s + it.qty * it.price; }, 0);
+  return { id: state.editingOrderId || "", createdAt: new Date().toISOString(), customerName: state.customer.name || "", customerPhone: state.customer.phone || "", note: document.getElementById("checkoutNote").value.trim(), items: state.cart, total: total };
+}
+function renderCartBillPreview() {
+  document.getElementById("cartBillPreviewWrap").innerHTML = buildExactBillHtml(getCartBillObject(), "cartBillPreviewBox");
+}
+
+function printBillFromElement(elId) {
+  updatePrintPageSize();
+  var sizeSel = document.getElementById("printPaperSize");
+  var size = sizeSel ? sizeSel.value : "a5";
+  var el = document.getElementById(elId);
+  if (!el) return;
+  var area = document.getElementById("printableBillArea");
+  area.className = "size-" + size;
+  area.innerHTML = el.outerHTML;
+  area.classList.remove("hidden");
+  window.print();
+  setTimeout(function() { area.classList.add("hidden"); area.innerHTML = ""; }, 400);
+}
+
+function renderBillCanvas(billObj) {
+  var W = 560, rowH = 32, H = 220 + billObj.items.length * rowH;
+  var canvas = document.createElement("canvas");
+  canvas.width = W; canvas.height = H;
+  var ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 2; ctx.strokeRect(10, 10, W - 20, H - 20);
+  ctx.fillStyle = "#0f172a"; ctx.textAlign = "center"; ctx.font = "bold 24px sans-serif";
+  ctx.fillText("TẠP HÓA HUYÊN THU", W / 2, 48);
+  ctx.fillStyle = "#64748b"; ctx.font = "14px sans-serif";
+  ctx.fillText("Ngày: " + formatShortDateTime(billObj.createdAt) + (billObj.id ? "  •  #" + billObj.id : ""), W / 2, 72);
+  if (billObj.customerName) ctx.fillText("Khách: " + billObj.customerName + (billObj.customerPhone ? " - " + billObj.customerPhone : ""), W / 2, 92);
+  var y = 128;
+  ctx.textAlign = "left"; ctx.fillStyle = "#0f172a"; ctx.font = "bold 15px sans-serif";
+  ctx.fillText("Tên hàng", 28, y);
+  ctx.textAlign = "center"; ctx.fillText("SL", 340, y);
+  ctx.textAlign = "right"; ctx.fillText("Đơn giá", 435, y); ctx.fillText("T.tiền", W - 28, y);
+  ctx.strokeStyle = "#e2e8f0"; ctx.beginPath(); ctx.moveTo(24, y + 8); ctx.lineTo(W - 24, y + 8); ctx.stroke();
+  y += 30; ctx.font = "15px sans-serif";
+  billObj.items.forEach(function(it) {
+    var nm = it.name + (it.revTag ? " [" + it.revTag + "]" : "");
+    if (nm.length > 34) nm = nm.slice(0, 32) + "..";
+    ctx.fillStyle = "#0f172a"; ctx.textAlign = "left"; ctx.fillText(nm, 28, y);
+    ctx.textAlign = "center"; ctx.fillText(String(it.qty), 340, y);
+    ctx.textAlign = "right"; ctx.fillText(formatNum(it.price), 435, y); ctx.fillText(formatNum(it.qty * it.price), W - 28, y);
+    y += rowH;
+  });
+  ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(24, y - 6); ctx.lineTo(W - 24, y - 6); ctx.stroke();
+  y += 26; ctx.fillStyle = "#dc2626"; ctx.font = "bold 22px sans-serif";
+  ctx.textAlign = "left"; ctx.fillText("TỔNG CỘNG:", 28, y);
+  ctx.textAlign = "right"; ctx.fillText(formatMoney(billObj.total), W - 28, y);
+  y += 34; ctx.fillStyle = "#64748b"; ctx.font = "13px sans-serif"; ctx.textAlign = "center";
+  ctx.fillText("Cảm ơn quý khách đã ủng hộ Tạp Hóa Huyên Thu!", W / 2, y);
+  return canvas;
+}
+
+function downloadBillPng(billObj, filename) {
+  var canvas = renderBillCanvas(billObj);
+  var a = document.createElement("a");
+  a.href = canvas.toDataURL("image/png");
+  a.download = filename;
+  a.click();
+  showToast("Đã tải ảnh bill về máy!");
+}
+function downloadCartBillImage() { downloadBillPng(getCartBillObject(), "Bill_TapHoa_HuyenThu_" + Date.now() + ".png"); }
+function downloadSavedBillImage(oid) { var o = state.orders.find(function(x) { return x.id === oid; }); if (o) downloadBillPng(o, "Bill_" + o.id + ".png"); }
+
+function shareBillAsImage(billObj) {
+  var canvas = renderBillCanvas(billObj);
+  var fname = "Bill_" + (billObj.id || Date.now()) + ".png";
+  if (canvas.toBlob && navigator.share && navigator.canShare) {
+    canvas.toBlob(function(blob) {
+      if (!blob) return;
+      var file = new File([blob], fname, { type: "image/png" });
+      if (navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: "Hóa đơn Tạp Hóa Huyên Thu" }).catch(function() {});
+      } else {
+        downloadBillPng(billObj, fname);
+        showToast("Thiết bị chưa hỗ trợ chia sẻ ảnh trực tiếp — đã tải ảnh PNG về máy!");
+      }
+    }, "image/png");
+  } else {
+    downloadBillPng(billObj, fname);
+    showToast("Đã tải ảnh PNG về máy để bạn gửi qua Zalo/AirDrop!");
+  }
+}
+function shareCartBillAsImage() { shareBillAsImage(getCartBillObject()); }
+function shareSavedBillAsImage(oid) { var o = state.orders.find(function(x) { return x.id === oid; }); if (o) shareBillAsImage(o); }
+
+// ================= SUBMIT ORDER (AUTO-SYNC) =================
+function submitOrder() {
+  if (!state.customer.name || !state.customer.phone) { openWelcomeEdit(); showToast("Vui lòng nhập Tên và SĐT!"); return; }
+  if (state.cart.length === 0) { showToast("Giỏ hàng đang trống!"); return; }
+
+  var note = document.getElementById("checkoutNote").value.trim();
+  var payRadio = document.querySelector('input[name="payMethod"]:checked');
+  var payMethod = payRadio ? payRadio.value : "cash";
+  var isEdit = !!state.editingOrderId;
+  var orderId = isEdit ? state.editingOrderId : ("DH" + String(Date.now()).slice(-6));
+  var total = state.cart.reduce(function(s, it) { return s + it.qty * it.price; }, 0);
+
+  var payloadOrder = {
+    id: orderId,
+    createdAt: new Date().toISOString(),
+    customerName: state.customer.name,
+    customerPhone: state.customer.phone,
+    note: note,
+    items: state.cart.map(function(it) { return Object.assign({}, it); }),
+    total: total,
+    paymentMethod: payMethod,
+    paymentStatus: "unpaid",
+    revision: 1
+  };
+
+  var btn = document.getElementById("submitOrderBtn");
+  btn.disabled = true; btn.textContent = "⏳ Đang gửi đơn...";
+
+  var finishLocal = function(savedOrder) {
+    btn.disabled = false;
+    var existingIdx = state.orders.findIndex(function(x) { return x.id === savedOrder.id; });
+    if (existingIdx !== -1) state.orders[existingIdx] = savedOrder;
+    else state.orders.unshift(savedOrder);
+
+    state.cart = [];
+    state.editingOrderId = null;
+    document.getElementById("editingOrderBanner").classList.add("hidden");
+    document.getElementById("checkoutNote").value = "";
+    saveCart(); saveState();
+    closeModal("cartModal");
+    updateCartBar();
+    renderCustomerProducts();
+    showInvoiceModal(savedOrder.id);
+  };
+
+  if (!CLOUD_URL) {
+    finishLocal(payloadOrder);
+    showToast("Đã chốt đơn cục bộ!");
+    return;
+  }
+
+  fetch(CLOUD_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ action: isEdit ? "updateOrder" : "createOrder", phone: state.customer.phone, order: payloadOrder })
+  })
+    .then(function(r) { return r.json(); })
+    .then(function(res) {
+      if (res && res.ok && res.order) {
+        finishLocal(res.order);
+        showToast(isEdit ? "Đã cập nhật & đồng bộ đơn!" : "Đã chốt đơn & gửi thành công!");
+      } else {
+        btn.disabled = false;
+        showToast("Lỗi gửi đơn: " + ((res && res.error) || "Không rõ"));
+      }
+    })
+    .catch(function() {
+      finishLocal(payloadOrder);
+      showToast("Đã lưu đơn tạm trên máy (mạng yếu)!");
+    });
+}
+
+function startEditOrder(orderId) {
+  var o = state.orders.find(function(x) { return x.id === orderId; });
+  if (!o || o.paymentStatus === "paid") { showToast("Đơn đã thanh toán, không thể sửa!"); return; }
+  state.editingOrderId = o.id;
+  state.cart = o.items.map(function(it) { return Object.assign({}, it); });
+  saveCart();
+  document.getElementById("checkoutNote").value = o.note || "";
+  document.getElementById("editingOrderText").textContent = "Đang chỉnh sửa đơn #" + o.id;
+  document.getElementById("editingOrderBanner").classList.remove("hidden");
+  closeModal("invoiceModal");
+  switchCustomerTab("shop");
+  renderCustomerProducts();
+  updateCartBar();
+}
+function cancelEditOrder() {
+  state.editingOrderId = null; state.cart = [];
+  saveCart();
+  document.getElementById("editingOrderBanner").classList.add("hidden");
+  renderCustomerProducts(); updateCartBar();
+}
+
+function buildQrImgSrc(amount, addInfo) {
+  var b = state.bank;
+  if (b.customQrImage) return b.customQrImage;
+  return "https://img.vietqr.io/image/" + encodeURIComponent(b.bankBin) + "-" + encodeURIComponent(b.bankAcc)
+    + "-compact2.png?amount=" + encodeURIComponent(amount) + "&addInfo=" + encodeURIComponent(addInfo) + "&accountName=" + encodeURIComponent(b.bankOwner);
+}
+
+function copyText(txt, label) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(function() { showToast("Đã copy " + label + ": " + txt); });
+  } else prompt("Copy nội dung:", txt);
+}
+
+function showInvoiceModal(orderId) {
+  var o = state.orders.find(function(x) { return x.id === orderId; });
+  if (!o) return;
+  var b = state.bank;
+  var qrHtml = "";
+  if (o.paymentMethod === "transfer") {
+    qrHtml = '<div class="qr-box"><div style="font-weight:700;color:var(--primary-dark);margin-bottom:6px;">Quét mã QR để chuyển khoản</div>'
+      + '<img src="' + escapeHtml(buildQrImgSrc(o.total, o.id)) + '" alt="QR Thanh toán" onerror="handleImgError(this)" />'
+      + '<div class="bank-info">'
+      + '<div><span>Ngân hàng:</span><strong>' + escapeHtml(b.bankName) + '</strong></div>'
+      + '<div><span>Chủ TK:</span><strong>' + escapeHtml(b.bankOwner) + '</strong></div>'
+      + '<div><span>Số TK:</span><strong>' + escapeHtml(b.bankAcc) + ' <button class="btn btn-outline btn-sm" data-copy="' + escapeHtml(b.bankAcc) + '" onclick="copyText(this.getAttribute(\'data-copy\'), \'Số TK\')">Copy</button></strong></div>'
+      + '<div><span>Nội dung CK:</span><strong>' + escapeHtml(o.id) + ' <button class="btn btn-outline btn-sm" data-copy="' + escapeHtml(o.id) + '" onclick="copyText(this.getAttribute(\'data-copy\'), \'Nội dung CK\')">Copy</button></strong></div>'
+      + '</div></div>';
+  }
+  document.getElementById("invoiceModalTitle").textContent = "Hóa đơn #" + o.id;
+  document.getElementById("invoiceContent").innerHTML = buildExactBillHtml(o, "savedBillBox") + qrHtml;
+
+  var safeId = escapeHtml(o.id);
+  var actHtml = '<div class="print-size-row"><span>Khổ giấy in bill (1 trang):</span><select onchange="document.getElementById(\'printPaperSize\').value=this.value;updatePrintPageSize();"><option value="a5">Khổ A5</option><option value="a6">Khổ A6</option></select></div>'
+    + '<div class="bill-actions-grid">'
+    + '<button class="btn btn-primary" onclick="printBillFromElement(\'savedBillBox\')">🖨️ In / Xuất PDF</button>'
+    + '<button class="btn btn-orange" data-oid="' + safeId + '" onclick="downloadSavedBillImage(this.getAttribute(\'data-oid\'))">🖼️ Tải Ảnh Bill</button>'
+    + '<button class="btn btn-outline full" data-oid="' + safeId + '" onclick="shareSavedBillAsImage(this.getAttribute(\'data-oid\'))">📡 Chia sẻ Bill dạng ảnh (Zalo / AirDrop)</button>'
+    + '</div>';
+  if (o.paymentStatus !== "paid") {
+    actHtml += '<button class="btn btn-warning btn-block" style="margin-top:8px;" data-oid="' + safeId + '" onclick="startEditOrder(this.getAttribute(\'data-oid\'))">✏️ Chỉnh sửa đơn hàng này</button>';
+  }
+  document.getElementById("invoiceActions").innerHTML = actHtml;
+  openModal("invoiceModal");
+}
+
+function loadAndRenderCustomerHistory() {
+  renderCustomerHistory();
+  if (CLOUD_URL) syncPublicFromCloud(false, function() { renderCustomerHistory(); });
+}
+
+function renderCustomerHistory() {
+  var phone = document.getElementById("historyPhoneInput").value.replace(/\s+/g, "").trim();
+  var q = document.getElementById("historySearchInput").value.trim();
+  var box = document.getElementById("customerHistoryList");
+  if (!phone) { box.innerHTML = '<p style="color:var(--muted);font-size:13.5px;">Vui lòng nhập số điện thoại để xem đơn hàng.</p>'; return; }
+  var html = "", found = 0;
+  state.orders.forEach(function(o) {
+    if (String(o.customerPhone).replace(/\s+/g, "") !== phone) return;
+    if (q && !fuzzyMatch(q, orderSearchBlob(o))) return;
+    found++;
+    var safeId = escapeHtml(o.id);
+    html += '<div style="border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">'
+      + '<div><strong>#' + safeId + '</strong>' + (o.revision > 1 ? ' <span class="badge badge-warning">Lần ' + o.revision + '</span>' : '')
+      + ' • <span style="font-size:12.5px;color:var(--muted);">' + escapeHtml(formatShortDateTime(o.createdAt)) + '</span>'
+      + '<div style="font-size:13.5px;margin-top:2px;">Tổng: <strong>' + formatMoney(o.total) + '</strong> • ' + (o.paymentMethod === "transfer" ? "Chuyển khoản" : "Tiền mặt") + '</div>'
+      + '<div style="margin-top:4px;">' + (o.paymentStatus === "paid" ? '<span class="badge badge-success">Đã nhận tiền</span>' : '<span class="badge badge-danger">Chưa nhận tiền</span>') + '</div></div>'
+      + '<div style="display:flex;gap:6px;">'
+      + '<button class="btn btn-outline btn-sm" data-oid="' + safeId + '" onclick="showInvoiceModal(this.getAttribute(\'data-oid\'))">Xem bill</button>'
+      + (o.paymentStatus !== "paid" ? '<button class="btn btn-warning btn-sm" data-oid="' + safeId + '" onclick="startEditOrder(this.getAttribute(\'data-oid\'))">Sửa</button>' : '')
+      + '</div></div>';
+  });
+  box.innerHTML = found === 0 ? '<p style="color:var(--muted);font-size:13.5px;">Chưa có đơn hàng nào với số điện thoại <strong>' + escapeHtml(phone) + '</strong>.</p>' : html;
+}
+
+// ================= SILENT CLOUD SYNC =================
+function syncPublicFromCloud(showMsg, cb) {
+  if (!CLOUD_URL) return;
+  var url = CLOUD_URL + "?action=getPublic" + (state.customer.phone ? "&phone=" + encodeURIComponent(state.customer.phone) : "");
+  fetch(url)
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (!data || !data.ok) return;
+      if (Array.isArray(data.categories) && data.categories.length) state.categories = data.categories;
+      if (Array.isArray(data.products) && data.products.length) state.products = data.products;
+      if (Array.isArray(data.orders)) state.orders = data.orders;
+      if (data.bank) state.bank = Object.assign(state.bank, data.bank);
+      saveState();
+      renderCategoryBar();
+      renderCustomerProducts();
+      if (cb) cb();
+      if (showMsg) showToast("Đã cập nhật dữ liệu mới nhất!");
+    })
+    .catch(function() {});
+}
+
+// ================= INIT =================
+loadState();
+updateCustomerProfileUI();
+renderCategoryBar();
+renderCustomerProducts();
+if (state.editingOrderId) {
+  document.getElementById("editingOrderText").textContent = "Đang chỉnh sửa đơn #" + state.editingOrderId;
+  document.getElementById("editingOrderBanner").classList.remove("hidden");
+}
+if (!state.customer.name || !state.customer.phone) {
+  document.getElementById("welcomeOverlay").classList.remove("hidden");
+}
+if (CLOUD_URL) syncPublicFromCloud(false);
+</script>
+</body>
+</html>
